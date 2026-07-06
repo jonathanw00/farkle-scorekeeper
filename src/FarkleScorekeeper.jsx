@@ -271,7 +271,6 @@ export default function FarkleScorekeeper() {
     setTurnOrder(order);
     setCurrentTurnIndex(0);
     setCurrentTurnScore(0);
-    setCustomScoreInput("");
     setGamePhase("playing");
     setFinalRoundRemaining([]);
     setFinalRoundTriggeredBy(null);
