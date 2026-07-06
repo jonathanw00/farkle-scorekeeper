@@ -83,8 +83,39 @@ const COLOR_MAP = {
   },
 };
 
-const QUICK_SCORES = [
-  50, 100, 150, 200, 250, 300, 350, 400, 500, 600, 750, 1000, 1500, 2000, 2500, 3000,
+const SCORE_GROUPS = [
+  {
+    label: "Singles",
+    cols: 2,
+    items: [
+      { label: "Single 5", value: 50 },
+      { label: "Single 1", value: 100 },
+    ],
+  },
+  {
+    label: "Three of a Kind",
+    cols: 3,
+    items: [
+      { label: "Three 1s", value: 300 },
+      { label: "Three 2s", value: 200 },
+      { label: "Three 3s", value: 300 },
+      { label: "Three 4s", value: 400 },
+      { label: "Three 5s", value: 500 },
+      { label: "Three 6s", value: 600 },
+    ],
+  },
+  {
+    label: "Special Combos",
+    cols: 3,
+    items: [
+      { label: "Three Pairs", value: 1500 },
+      { label: "Straight", value: 1500 },
+      { label: "Two Triples", value: 2500 },
+      { label: "4 of a Kind", value: 1000 },
+      { label: "5 of a Kind", value: 2000 },
+      { label: "6 of a Kind", value: 3000 },
+    ],
+  },
 ];
 
 function genId() {
@@ -154,7 +185,6 @@ export default function FarkleScorekeeper() {
   const [turnOrder, setTurnOrder] = useState([]);
   const [currentTurnIndex, setCurrentTurnIndex] = useState(0);
   const [currentTurnScore, setCurrentTurnScore] = useState(0);
-  const [customScoreInput, setCustomScoreInput] = useState("");
   const [gamePhase, setGamePhase] = useState("playing");
   const [finalRoundRemaining, setFinalRoundRemaining] = useState([]);
   const [finalRoundTriggeredBy, setFinalRoundTriggeredBy] = useState(null);
@@ -269,14 +299,6 @@ export default function FarkleScorekeeper() {
     if (!amount || amount <= 0) return;
     setCurrentTurnScore((s) => s + amount);
     setPulseKey((k) => k + 1);
-  }
-
-  function handleCustomAdd() {
-    const val = parseInt(customScoreInput, 10);
-    if (!isNaN(val) && val > 0) {
-      addToTurn(val);
-      setCustomScoreInput("");
-    }
   }
 
   function resetTurn() {
@@ -529,9 +551,6 @@ export default function FarkleScorekeeper() {
             currentPlayer={currentPlayer}
             currentTurnScore={currentTurnScore}
             addToTurn={addToTurn}
-            customScoreInput={customScoreInput}
-            setCustomScoreInput={setCustomScoreInput}
-            handleCustomAdd={handleCustomAdd}
             resetTurn={resetTurn}
             handleBank={handleBank}
             handleFarkle={handleFarkle}
@@ -730,9 +749,6 @@ function PlayingScreen({
   currentPlayer,
   currentTurnScore,
   addToTurn,
-  customScoreInput,
-  setCustomScoreInput,
-  handleCustomAdd,
   resetTurn,
   handleBank,
   handleFarkle,
@@ -776,34 +792,26 @@ function PlayingScreen({
         </div>
         <p className={`text-xs ${T.muted} mb-5`}>Bank it, or push your luck?</p>
 
-        <div className="grid grid-cols-4 gap-2 mb-4">
-          {QUICK_SCORES.map((v) => (
-            <button
-              key={v}
-              onClick={() => addToTurn(v)}
-              className={`py-2 rounded-lg border ${T.inputBorder} ${T.card} ${T.hoverNeutral} text-sm font-medium focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-neutral-400`}
-            >
-              +{v}
-            </button>
+        <div className="mb-5 space-y-3 text-left">
+          {SCORE_GROUPS.map((group) => (
+            <div key={group.label}>
+              <p className={`text-[11px] font-semibold uppercase tracking-wide ${T.muted} mb-1.5`}>
+                {group.label}
+              </p>
+              <div className={`grid gap-2 ${group.cols === 2 ? "grid-cols-2" : "grid-cols-3"}`}>
+                {group.items.map((item) => (
+                  <button
+                    key={item.label}
+                    onClick={() => addToTurn(item.value)}
+                    className={`flex flex-col items-center justify-center py-2 rounded-lg border ${T.inputBorder} ${T.card} ${T.hoverNeutral} focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-neutral-400`}
+                  >
+                    <span className="text-xs font-medium leading-tight">{item.label}</span>
+                    <span className={`text-sm font-bold leading-tight ${c.text}`}>+{item.value}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
           ))}
-        </div>
-
-        <div className="flex gap-2 mb-5">
-          <input
-            type="number"
-            inputMode="numeric"
-            value={customScoreInput}
-            onChange={(e) => setCustomScoreInput(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && handleCustomAdd()}
-            placeholder="Custom amount"
-            className={`flex-1 px-3 py-2 rounded-lg border ${T.inputBorder} ${T.card} outline-none focus:ring-2 focus:ring-offset-2 focus:ring-neutral-400 text-sm`}
-          />
-          <button
-            onClick={handleCustomAdd}
-            className={`px-4 py-2 rounded-lg border ${T.inputBorder} ${T.card} ${T.hoverNeutral} text-sm font-medium focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-neutral-400`}
-          >
-            Add
-          </button>
         </div>
 
         <div className="flex items-center gap-2">
