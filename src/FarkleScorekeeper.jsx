@@ -306,7 +306,6 @@ export default function FarkleScorekeeper() {
 
   function advanceTurn() {
     setCurrentTurnScore(0);
-    setCustomScoreInput("");
     setCurrentTurnIndex((i) => (i + 1) % turnOrder.length);
   }
 
@@ -424,7 +423,6 @@ export default function FarkleScorekeeper() {
     setFinalRoundRemaining(lastTurnSnapshot.finalRoundRemaining);
     setFinalRoundTriggeredBy(lastTurnSnapshot.finalRoundTriggeredBy);
     setCurrentTurnScore(lastTurnSnapshot.enteredScore);
-    setCustomScoreInput("");
     setWinner(null);
     setScreen("playing");
     setLastTurnSnapshot(null);
@@ -557,6 +555,7 @@ export default function FarkleScorekeeper() {
             players={players}
             turnOrder={turnOrder}
             currentTurnIndex={currentTurnIndex}
+            turnCounter={turnCounter}
             gamePhase={gamePhase}
             finalRoundRemaining={finalRoundRemaining}
             finalRoundTriggeredBy={finalRoundTriggeredBy}
@@ -755,6 +754,7 @@ function PlayingScreen({
   players,
   turnOrder,
   currentTurnIndex,
+  turnCounter,
   gamePhase,
   finalRoundRemaining,
   finalRoundTriggeredBy,
@@ -764,6 +764,7 @@ function PlayingScreen({
   const c = getColor(currentPlayer.colorKey, isDark);
   const riskPct = Math.min(100, (currentTurnScore / 3000) * 100);
   const triggerPlayer = players.find((p) => p.id === finalRoundTriggeredBy);
+  const roundNumber = Math.floor(turnCounter / turnOrder.length) + 1;
 
   return (
     <div className="space-y-6">
@@ -776,6 +777,9 @@ function PlayingScreen({
       )}
 
       <div className={["p-6 md:p-8 rounded-2xl border-2 shadow-sm text-center", c.border, c.soft].join(" ")}>
+        <p className={`text-xs font-medium uppercase tracking-wide mb-1 ${T.muted}`}>
+          Round {roundNumber}
+        </p>
         <p className={["text-sm font-medium uppercase tracking-wide mb-1", c.text].join(" ")}>
           {currentPlayer.name}'s turn
         </p>
