@@ -3,7 +3,6 @@ import { Trophy, Moon, Sun, X, Check, RotateCcw, Plus, HelpCircle } from "lucide
 import { storage } from "./storage";
 
 const WIN_SCORE = 10000;
-const MAX_PLAYERS = 6;
 
 const PLAYER_COLORS = [
   { key: "blue", label: "Blue" },
@@ -13,6 +12,20 @@ const PLAYER_COLORS = [
   { key: "violet", label: "Purple" },
   { key: "yellow", label: "Yellow" },
 ];
+
+// Unlocked once the base palette's worth of players has joined
+const EXTRA_COLORS = [
+  { key: "pink", label: "Pink" },
+  { key: "cyan", label: "Cyan" },
+  { key: "lime", label: "Lime" },
+  { key: "indigo", label: "Indigo" },
+  { key: "fuchsia", label: "Fuchsia" },
+  { key: "slate", label: "Slate" },
+];
+
+function colorPalette(playerCount) {
+  return playerCount >= PLAYER_COLORS.length ? [...PLAYER_COLORS, ...EXTRA_COLORS] : PLAYER_COLORS;
+}
 
 const COLOR_MAP = {
   blue: {
@@ -80,6 +93,72 @@ const COLOR_MAP = {
     softLight: "bg-yellow-50",
     softDark: "bg-yellow-950/40",
     swatch: "bg-yellow-600",
+  },
+  pink: {
+    solid: "bg-pink-600",
+    hoverSolid: "hover:bg-pink-700",
+    textLight: "text-pink-600",
+    textDark: "text-pink-400",
+    border: "border-pink-600",
+    ring: "ring-pink-600",
+    softLight: "bg-pink-50",
+    softDark: "bg-pink-950/40",
+    swatch: "bg-pink-600",
+  },
+  cyan: {
+    solid: "bg-cyan-600",
+    hoverSolid: "hover:bg-cyan-700",
+    textLight: "text-cyan-600",
+    textDark: "text-cyan-400",
+    border: "border-cyan-600",
+    ring: "ring-cyan-600",
+    softLight: "bg-cyan-50",
+    softDark: "bg-cyan-950/40",
+    swatch: "bg-cyan-600",
+  },
+  lime: {
+    solid: "bg-lime-600",
+    hoverSolid: "hover:bg-lime-700",
+    textLight: "text-lime-600",
+    textDark: "text-lime-400",
+    border: "border-lime-600",
+    ring: "ring-lime-600",
+    softLight: "bg-lime-50",
+    softDark: "bg-lime-950/40",
+    swatch: "bg-lime-600",
+  },
+  indigo: {
+    solid: "bg-indigo-600",
+    hoverSolid: "hover:bg-indigo-700",
+    textLight: "text-indigo-600",
+    textDark: "text-indigo-400",
+    border: "border-indigo-600",
+    ring: "ring-indigo-600",
+    softLight: "bg-indigo-50",
+    softDark: "bg-indigo-950/40",
+    swatch: "bg-indigo-600",
+  },
+  fuchsia: {
+    solid: "bg-fuchsia-600",
+    hoverSolid: "hover:bg-fuchsia-700",
+    textLight: "text-fuchsia-600",
+    textDark: "text-fuchsia-400",
+    border: "border-fuchsia-600",
+    ring: "ring-fuchsia-600",
+    softLight: "bg-fuchsia-50",
+    softDark: "bg-fuchsia-950/40",
+    swatch: "bg-fuchsia-600",
+  },
+  slate: {
+    solid: "bg-slate-600",
+    hoverSolid: "hover:bg-slate-700",
+    textLight: "text-slate-600",
+    textDark: "text-slate-400",
+    border: "border-slate-600",
+    ring: "ring-slate-600",
+    softLight: "bg-slate-50",
+    softDark: "bg-slate-950/40",
+    swatch: "bg-slate-600",
   },
 };
 
@@ -237,13 +316,14 @@ export default function FarkleScorekeeper() {
 
   function nextAvailableColor(list) {
     const used = usedColors(list);
-    const found = PLAYER_COLORS.find((c) => !used.has(c.key));
-    return found ? found.key : PLAYER_COLORS[0].key;
+    const palette = colorPalette(list.length);
+    const found = palette.find((c) => !used.has(c.key));
+    return found ? found.key : palette[list.length % palette.length].key;
   }
 
   function addPlayer() {
     const name = newPlayerName.trim();
-    if (!name || players.length >= MAX_PLAYERS) return;
+    if (!name) return;
     const updated = [...players, { id: genId(), name, colorKey: newPlayerColor, score: 0 }];
     setPlayers(updated);
     setNewPlayerName("");
@@ -252,7 +332,6 @@ export default function FarkleScorekeeper() {
   }
 
   function addSavedPlayer(sp) {
-    if (players.length >= MAX_PLAYERS) return;
     if (players.some((p) => p.name === sp.name)) return;
     const used = usedColors(players);
     const colorKey = used.has(sp.colorKey) ? nextAvailableColor(players) : sp.colorKey;
@@ -262,7 +341,9 @@ export default function FarkleScorekeeper() {
   }
 
   function removePlayer(id) {
-    setPlayers(players.filter((p) => p.id !== id));
+    const updated = players.filter((p) => p.id !== id);
+    setPlayers(updated);
+    setNewPlayerColor(nextAvailableColor(updated));
   }
 
   function startGame() {
@@ -625,6 +706,7 @@ function SetupScreen({
   nameInputRef,
 }) {
   const selectedColorClasses = getColor(newPlayerColor, isDark);
+  const palette = colorPalette(players.length);
 
   return (
     <div className="space-y-6">
@@ -644,7 +726,7 @@ function SetupScreen({
           />
           <button
             onClick={addPlayer}
-            disabled={!newPlayerName.trim() || players.length >= MAX_PLAYERS}
+            disabled={!newPlayerName.trim()}
             className={[
               "mr-1 p-2 rounded-lg text-white disabled:opacity-30 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-offset-2",
               selectedColorClasses.solid,
@@ -657,20 +739,17 @@ function SetupScreen({
           </button>
         </div>
         <div className="flex gap-2 flex-wrap">
-          {PLAYER_COLORS.map((c) => (
+          {palette.map((c) => (
             <PlayerColorSwatch
               key={c.key}
               colorKey={c.key}
               isDark={isDark}
               selected={newPlayerColor === c.key}
-              disabled={usedColors.has(c.key)}
+              disabled={usedColors.has(c.key) && palette.some((p) => !usedColors.has(p.key))}
               onClick={() => setNewPlayerColor(c.key)}
             />
           ))}
         </div>
-        {players.length >= MAX_PLAYERS && (
-          <p className={`text-xs ${T.muted} mt-2`}>Maximum of {MAX_PLAYERS} players.</p>
-        )}
       </div>
 
       {savedPlayers.length > 0 && (
@@ -683,7 +762,6 @@ function SetupScreen({
                 <button
                   key={sp.name}
                   onClick={() => addSavedPlayer(sp)}
-                  disabled={players.length >= MAX_PLAYERS}
                   className={`flex items-center gap-2 px-3 py-1.5 rounded-full border ${T.cardBorder} ${T.card} ${T.hoverNeutral} disabled:opacity-40 text-sm focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-neutral-400`}
                 >
                   <span className={["w-2.5 h-2.5 rounded-full", c.swatch].join(" ")} />
@@ -697,7 +775,7 @@ function SetupScreen({
 
       <div>
         <h3 className={`text-sm font-medium ${T.muted} mb-2`}>
-          Players ({players.length}/{MAX_PLAYERS})
+          Players ({players.length})
         </h3>
         {players.length === 0 ? (
           <p className={`text-sm ${T.faint} py-6 text-center border border-dashed ${T.dashedBorder} rounded-xl`}>
